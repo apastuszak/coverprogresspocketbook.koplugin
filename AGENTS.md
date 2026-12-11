@@ -11,7 +11,8 @@ shows when locked, and adds:
 - page numbers (`margin` layout only)
 - a sleep screen message with KOReader's placeholders, in a box or a banner
 
-The owner's device is a PocketBook Era Lite (PB710). On PocketBook it writes the Line theme's
+The owner's devices are a PocketBook Era Lite (PB710) and a Verta (64-bit firmware). Users have also
+confirmed the Verse Pro Color and Touch HD 3 (PB632). On PocketBook it writes the Line theme's
 lock screen, in portrait and landscape. It still runs on Android, Kobo and the desktop emulator,
 where it writes a single `cover.jpg` as before.
 

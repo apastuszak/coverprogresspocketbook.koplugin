@@ -4,7 +4,7 @@ A KOReader plugin for **PocketBook** e-readers that puts the cover of the book y
 
 Open a book, close the cover, and the lock screen shows that book and how far through it you are. As you read, it keeps up.
 
-**PocketBook only.** Tested on a **PocketBook Era Lite (PB710)** with firmware 6.11 and KOReader v2026.07. Other PocketBook models should work the same way (see [Other PocketBook models](#other-pocketbook-models)), but have not been tried.
+**PocketBook only.** Confirmed working on the **Era Lite**, **Verta**, **Verse Pro Color** and **Touch HD 3**. Other PocketBook models should work the same way; see [Other PocketBook models](#other-pocketbook-models).
 
 Derived from KOReader's built-in Cover image plugin.
 
@@ -240,19 +240,30 @@ These options mean more writes, and more wear on the device's storage:
 
 ## Other PocketBook models
 
-Only the Era Lite has been tested. Other models should work, because the image size comes from the device's screen and the lock screen files have the same names on every model. For reference, the sizes per model, from [Cyfranek's guide](http://cyfranek.booklikes.com/post/5815379/poradnik-wlasna-grafika-usypiania-dla-czytnikow-pocketbook) (2023, in Polish):
+### Confirmed working
+
+| Model | Firmware | Notes |
+| --- | --- | --- |
+| Era Lite (PB710) | 6.11 | Developed on this device |
+| Verta | — | From v1.22, which fixed the sleep-cover and power-button lock refresh on its 64-bit firmware |
+| Verse Pro Color | — | Reported on MobileRead |
+| Touch HD 3 (PB632) | 6.11 | Reported on MobileRead |
+
+### Untested models
+
+Other models should work, because the image size comes from the device's screen and the lock screen files have the same names on every model. For reference, the sizes per model, from [Cyfranek's guide](http://cyfranek.booklikes.com/post/5815379/poradnik-wlasna-grafika-usypiania-dla-czytnikow-pocketbook) (2023, in Polish), with the confirmed models above added:
 
 | Models | Portrait image (w×h) |
 | --- | --- |
 | Aqua, Basic, Basic 2, Basic 3, Basic Touch, Basic Touch 2, Touch, Mini | 600×800 |
 | Touch Lux, Touch Lux 2–5, Sense, Ultra, Basic Lux, Basic Lux 2–4, Aqua 2, Empik GoBook | 758×1024 |
 | InkPad, InkPad 2 | 1200×1600 |
-| Touch HD, Touch HD 2, Touch HD 3, Color | 1072×1448 |
+| Touch HD, Touch HD 2, Touch HD 3, Color, Verta, Verse Pro Color | 1072×1448 |
 | InkPad 3, InkPad 3 Pro, InkPad X, InkPad Color, InkPad Color 2, InkPad 4 | 1404×1872 |
 | InkPad Lite | 825×1200 |
 | Era, Era Lite | 1264×1680 |
 
-What may differ on other models or firmware: whether the sleep-cover refresh works (it depends on the firmware's `taskmgr.app`), the power-off copy's format, and which BMP bit depth the lock screen accepts. If you try another model, please report what works.
+What may differ on other models or firmware: whether the sleep-cover refresh works (it depends on the firmware's `taskmgr.app`), the power-off copy's format, and which BMP bit depth the lock screen accepts. If you try another model, please report what works. `tools/pbcheck.sh` collects what's needed to diagnose a model that doesn't work: run it from KOReader's file browser (long-press, **Execute shell script**) and attach `pbcheck.txt` from the root of the device's storage.
 
 A firmware update may remove the lock screen files; the plugin writes them again the next time you read.
 
