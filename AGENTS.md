@@ -133,7 +133,9 @@ There are no tests in the repo (see Testing).
   over several cover and double-click locks with v1.14):
   `iv2sh SendEventTo <taskmgr.app pid> 154 0` (the "task ID" `FindTaskByAppName` returns is the
   process ID). `NOTIFY_TASKMGR` / `notifyTaskManager()` does this after every successful write, in
-  the background, with a fixed command string. It is skipped for writes made while going to sleep
+  the background, with a fixed command string. It finds the process by `/proc/<pid>/comm`, not
+  plain `ps`: on the Verta (64-bit firmware, procps `ps`) plain `ps` lists only KOReader's own
+  processes, so taskmgr.app was never found (v1.21 and earlier). It is skipped for writes made while going to sleep
   (`NO_NOTIFY_REASONS`: "suspend", "settings flush"). Sending it at that moment (v1.14) left the
   front light off after waking, and sometimes the device would not wake from a double-click lock;
   skipping it for those writes (v1.15) fixed both (confirmed on the Era Lite). Never send it from

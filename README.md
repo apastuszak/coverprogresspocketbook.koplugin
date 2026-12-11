@@ -47,6 +47,7 @@ The lock screen image is written immediately.
 1. **Choose a layout.** On a PocketBook screen a book cover fills the full height, so pick **Progress bar below cover** (the cover is shrunk slightly to make room for the bar) or **No progress bar**. The other two layouts draw the bar over the bottom of the cover. See [Layouts](#layouts).
 2. **Optionally add a message** under **Sleep screen message**. See [Sleep screen message](#sleep-screen-message).
 3. **Lock the device** to check: close the cover, double-click the menu button or let it time out. Open a different book and lock again; the image should follow.
+4. **Optionally** put the book on the startup and power-off screens. The power-off screen also needs one setting changed in the PocketBook settings. See [Power-off and startup screens](#power-off-and-startup-screens).
 
 The plugin writes these two files, which the firmware shows as the lock screen whenever they exist:
 
@@ -139,11 +140,18 @@ Two optional settings, both off by default, put the book on two more screens.
 
 **Power-off screen** offers three choices:
 
-| Choice | Shows | Set in the PocketBook settings |
+| Choice | Shows | File to choose in the PocketBook settings |
 | --- | --- | --- |
 | **Off** *(default)* | Whatever the PocketBook settings choose | — |
-| **Book cover only** | The cover alone, updated when you open a different book | Power-off logo → **Custom image** → `system/logo/offlogo/cover.bmp` |
-| **Same as sleep screen** | The sleep screen image, bar and message included, updated whenever the sleep screen is | Power-off logo → **Custom image** → `system/resources/Line/taskmgr_lock_background.bmp` |
+| **Book cover only** | The cover alone, updated when you open a different book | `system/logo/offlogo/cover.bmp` |
+| **Same as sleep screen** | The sleep screen image, bar and message included, updated whenever the sleep screen is | `system/resources/Line/taskmgr_lock_background.bmp` |
+
+The power-off screen takes **two steps**. The plugin can't do the second one for you, because it is a setting in the PocketBook firmware, not in KOReader. You only do it once.
+
+1. In KOReader, open a book and choose **Book cover only** or **Same as sleep screen** under **Power-off screen**. The plugin writes the image straight away and shows which file to choose next.
+2. Leave KOReader, and in the PocketBook settings go to **Personalize → Logos → Power-off logo**. Choose **Custom image** (called **User defined** on some models), and select the file from the table for the choice you made.
+
+> **Don't choose `pb_offlogo.bmp`.** It sits in the same folder as `cover.bmp`, but it is the firmware's own copy of the custom image, not an image to choose. Choosing it gave a blank power-off screen on a Touch HD 3.
 
 Why both steps are needed: when you choose a custom power-off image, the firmware converts it once into its own copy, `system/logo/offlogo/pb_offlogo.bmp`, and shows that copy from then on. The plugin writes the new image straight into that copy each time. Choosing the matching file as the custom image means that if the firmware ever rebuilds its copy, it gets the same picture.
 
@@ -217,6 +225,8 @@ These options mean more writes, and more wear on the device's storage:
 **Time or battery on the lock screen is out of date.** Expected: placeholders are filled in at the last update, not at sleep.
 
 **Lock screen is blank or shows the default image.** On another model, the firmware may not accept the 24-bit BMPs the plugin writes. Try `GRAYSCALE = true` at the top of `main.lua`, which writes 8-bit.
+
+**Power-off screen shows the default logo, or is blank.** The PocketBook settings have to point at the matching file; see [Power-off screen](#power-off-screen). The default logo means **Power-off logo** isn't set to **Custom image** yet. A blank screen can mean `pb_offlogo.bmp` was chosen instead of `cover.bmp` or `taskmgr_lock_background.bmp`.
 
 **Something else went wrong.** If the plugin catches an error in its menu, it writes the details to `/mnt/ext1/applications/koreader/coverprogress_crash.log` and keeps KOReader running. KOReader's own `crash.log` in the same folder lists every image write with its reason, for example `CoverProgress: wrote (page turn) 52%`.
 
