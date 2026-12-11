@@ -1,8 +1,13 @@
 --[[--
 @module koplugin.coverprogresspocketbook
 
-v1.21
+v1.22
 
+v1.22: PocketBook: the sleep-cover and power-button lock refresh now finds
+       taskmgr.app on firmware whose `ps` lists only KOReader's own processes
+       (seen on a Verta), where no refresh was being sent. Choosing a
+       power-off screen option now says which file to pick as the custom
+       power-off logo in the PocketBook settings.
 v1.21: PocketBook: the power-off screen can mirror the sleep screen (cover,
        progress bar and message) instead of showing the cover alone.
 v1.20: PocketBook: the power-off screen now works. The cover is also written,
@@ -438,8 +443,15 @@ end
 
 -- Fixed text, with no paths or user input in it. Runs in the background so a
 -- slow or missing iv2sh can never stall the reader.
+-- The process is found by its name in /proc/<pid>/comm. A plain `ps` is not
+-- enough: on the Era Lite it is BusyBox's and lists every process, but on the
+-- Verta (64-bit firmware) it is procps', which lists only KOReader's own
+-- session, so taskmgr.app was never found and no reload was sent. `ps` stays
+-- as a fallback in case /proc gives nothing.
 local TASKMGR_NOTIFY_CMD =
-    [[(p=$(ps | grep '[t]askmgr\.app' | grep -v visualizer | awk '{print $1}' | head -n 1); ]] ..
+    [[(p=; for d in /proc/[0-9]*; do ]] ..
+    [[[ "$(cat "$d/comm" 2>/dev/null)" = taskmgr.app ] && { p=${d#/proc/}; break; }; done; ]] ..
+    [[[ -n "$p" ] || p=$(ps | grep '[t]askmgr\.app' | grep -v visualizer | awk '{print $1}' | head -n 1); ]] ..
     [[[ -n "$p" ] && /ebrmain/bin/iv2sh SendEventTo "$p" 154 0) >/dev/null 2>&1 &]]
 
 -- Asks taskmgr.app to reload the lock-screen image; see NOTIFY_TASKMGR.
@@ -1844,7 +1856,14 @@ function CoverProgress:addToMainMenu(menu_items)
             }
         end
         -- Power-off screen: Off / Book cover only / Same as sleep screen.
-        local function offChoice(on, mode, label, help)
+        -- The firmware only shows the plugin's image once the user has chosen
+        -- the matching file as the custom power-off logo, which the plugin
+        -- cannot do for them (it lives in the firmware's own settings), so
+        -- choosing an option says how. `source` is the file to choose.
+        local function offlogoSteps(source)
+            return T(_("One more step, done once: in the PocketBook settings, go to Personalize → Logos → Power-off logo, choose Custom image (User defined on some models) and select:\n%1\n\nDo not choose pb_offlogo.bmp: that is the firmware's own copy, which the plugin updates."), source)
+        end
+        local function offChoice(on, mode, label, help, source)
             return {
                 text = label,
                 help_text = help,
@@ -1866,6 +1885,7 @@ function CoverProgress:addToMainMenu(menu_items)
                     else
                         self:renderNow(true, "menu")
                     end
+                    UIManager:show(InfoMessage:new{ text = offlogoSteps(source) })
                 end,
             }
         end
@@ -1879,9 +1899,11 @@ function CoverProgress:addToMainMenu(menu_items)
                 offChoice(false, nil, _("Off"),
                     _("The plugin leaves the power-off screen alone.")),
                 offChoice(true, "cover", _("Book cover only"),
-                    T(_("The cover alone, with no bar or text, updated when a different book is opened. In the PocketBook settings, set the power-off logo to Custom image and choose %1. Turn off the built-in Cover image plugin, which writes the same file."), OFFLOGO_PATH)),
+                    _("The cover alone, with no bar or text, updated when a different book is opened. Turn off the built-in Cover image plugin, which writes the same file.") .. "\n\n" .. offlogoSteps(OFFLOGO_PATH),
+                    OFFLOGO_PATH),
                 offChoice(true, "sleep", _("Same as sleep screen"),
-                    T(_("The same image as the sleep screen, with the progress bar and message, updated whenever the sleep screen is. In the PocketBook settings, set the power-off logo to Custom image and choose %1."), LINE_LOCK_PATH)),
+                    _("The same image as the sleep screen, with the progress bar and message, updated whenever the sleep screen is.") .. "\n\n" .. offlogoSteps(LINE_LOCK_PATH),
+                    LINE_LOCK_PATH),
             },
         })
         table.insert(items, #items, logoSwitch("startup_logo", "coverprogress_startup_logo",
