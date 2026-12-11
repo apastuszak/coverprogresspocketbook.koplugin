@@ -33,9 +33,21 @@ run_iv2sh() {
 {
     echo "== date"; date
 
-    echo "== taskmgr.app process"
-    ps | grep '[t]askmgr.app'
-    TM_PID=$(ps | grep '[t]askmgr\.app' | grep -v visualizer | awk '{print $1}' | head -n 1)
+    echo "== iv2sh"
+    ls -la "$IV2SH" 2>&1
+
+    # Found by /proc/<pid>/comm, as the plugin does: on some firmware (Verta)
+    # plain ps lists only KOReader's own processes. ps is the fallback.
+    echo "== taskmgr processes"
+    TM_PID=
+    for d in /proc/[0-9]*; do
+        name=$(cat "$d/comm" 2>/dev/null)
+        case "$name" in
+            taskmgr*) echo "${d#/proc/} $name" ;;
+        esac
+        [ -z "$TM_PID" ] && [ "$name" = taskmgr.app ] && TM_PID=${d#/proc/}
+    done
+    [ -n "$TM_PID" ] || TM_PID=$(ps | grep '[t]askmgr\.app' | grep -v visualizer | awk '{print $1}' | head -n 1)
     echo "process ID: $TM_PID"
 
     echo "== task ID lookup"
